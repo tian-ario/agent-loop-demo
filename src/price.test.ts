@@ -31,7 +31,20 @@ describe("formatPrice", () => {
   it("rounds non-integer fen to the nearest cent", () => {
     expect(formatPrice(1234.5)).toBe("￥12.35");
     expect(formatPrice(1234.4)).toBe("￥12.34");
+    expect(formatPrice(-1234.5)).toBe("-￥12.34");
   });
+
+  it("formats both safe integer limits with grouped yuan and two fen digits", () => {
+    expect(formatPrice(Number.MAX_SAFE_INTEGER)).toBe("￥90,071,992,547,409.91");
+    expect(formatPrice(Number.MIN_SAFE_INTEGER)).toBe("-￥90,071,992,547,409.91");
+  });
+
+  it.each([Number.MAX_SAFE_INTEGER + 1, Number.MIN_SAFE_INTEGER - 1])(
+    'returns "--" just outside the safe integer range at %s fen',
+    (cents) => {
+      expect(formatPrice(cents)).toBe("--");
+    }
+  );
 
   it("puts the minus sign before the currency symbol", () => {
     expect(formatPrice(-1999)).toBe("-￥19.99");
